@@ -1,0 +1,20 @@
+{
+  "name": "일본어 공부 · 단어장",
+  "short_name": "일본어 공부",
+  "description": "1·2·3권 10,341개 단어를 폰과 PC에서 이어 공부하는 개인 학습 웹앱",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "browser",
+  "orientation": "portrait-primary",
+  "background_color": "#100F0D",
+  "theme_color": "#100F0D",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
