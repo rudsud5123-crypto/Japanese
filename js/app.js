@@ -150,6 +150,26 @@
 
   function renderFatal() {
     var s = $('#screen-home');
+    if (SB.configured && !SB.signedIn) {
+      var sentMsg = State.loginSent
+        ? '<div class="ac-note" style="color:var(--accent);font-weight:600">' + esc(State.loginSent) + ' 메일함으로 로그인 링크를 보냈어요. 메일 안의 링크를 누르면 바로 열려요.</div>'
+        : '<div class="ac-note">비밀번호 없이 메일로 온 링크를 누르면 로그인됩니다. 처음이면 계정도 함께 만들어져요.</div>';
+      s.innerHTML = '<div class="stack" style="padding-top:24px;max-width:460px;margin:0 auto">' +
+        '<div class="auth-card">' +
+          '<div class="ac-top">' + icon('lock') +
+            '<div><div class="ac-t">일본어 단어장 1-1 ~ 1-3</div><div class="ac-s">로그인하면 10,341개 단어와 학습 기록을 바로 불러와요</div></div>' +
+          '</div>' +
+          '<div class="ac-body">' +
+            '<div class="field"><label for="email-input">이메일</label>' +
+            '<input id="email-input" type="email" inputmode="email" autocomplete="email" placeholder="rudsud5123@gmail.com" value="' + esc(State.loginSent) + '"></div>' +
+            '<div class="auth-actions"><button class="btn primary" data-action="send-magic-link">' + icon('arrow-right') + '매직링크 받기</button></div>' +
+            sentMsg +
+          '</div>' +
+        '</div>' +
+      '</div>';
+      show('home');
+      return;
+    }
     s.innerHTML = '<div class="stack" style="padding-top:24px">' +
       '<div class="error-card"><b>단어 데이터를 열 수 없어요</b>' + esc(Data.error) + '</div>' +
       '<button class="btn primary" data-action="reload">' + icon('refresh') + '다시 시도</button>' +
@@ -385,7 +405,7 @@
   }
 
   function renderScreen() {
-    if (!State.ready) return;
+    if (!State.ready) { renderFatal(); return; }
     var map = { home: screenHome, words: screenWords, quiz: screenQuiz, review: screenReview, more: screenMore };
     (map[State.screen] || screenHome)();
     updateChrome();
