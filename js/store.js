@@ -16,6 +16,11 @@
   var DAILY_KEEP = 60;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* 단어장(1-1·1-2·1-3권) 키만 세는 데 씁니다.
+     2권 문법('vol2-grammar:12')·3권 한자('vol3-kanji:34')는 같은 테이블을
+     book 접두사로 나눠 쓰므로, 단어 집계에서는 빼야 숫자가 맞습니다. */
+  function isWordKey(k) { return String(k).indexOf('vol1-') === 0; }
+  function hasPrefix(k, prefix) { return String(k).indexOf(prefix) === 0; }
   function dstr(d) {
     d = d || new Date();
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -42,6 +47,7 @@
       wordNotes: {},
       clearWrong: {},
       quizLog: [],
+      moduleQuiz: {},
       settings: { theme: 'dark', size: 'md', goal: 20, lastBook: 'vol1-1' },
       daily: {},
       recent: [],
@@ -71,6 +77,7 @@
       data = Object.assign(blank(), d);
       data.settings = Object.assign(blank().settings, d.settings || {});
       data.pending = Object.assign(blank().pending, d.pending || {});
+      if (!data.moduleQuiz || typeof data.moduleQuiz !== 'object') data.moduleQuiz = {};
       if (!Array.isArray(data.quizLog)) data.quizLog = [];
       if (!Array.isArray(data.recent)) data.recent = [];
     } catch (e) {
@@ -202,10 +209,10 @@
 
     /* ---------- 진도 ---------- */
     getProgress: function (key) { return data.progress[key] || null; },
-    progressCount: function () { return Object.keys(data.progress).length; },
+    progressCount: function () { return Object.keys(data.progress).filter(isWordKey).length; },
     knownCount: function () {
       var n = 0;
-      Object.keys(data.progress).forEach(function (k) { if (data.progress[k].status === 'known') n++; });
+      Object.keys(data.progress).forEach(function (k) { if (isWordKey(k) && data.progress[k].status === 'known') n++; });
       return n;
     },
     mark: function (key, grade) {
@@ -265,7 +272,9 @@
       scheduleFlush();
       return !!data.bookmarks[key];
     },
-    bookmarkKeys: function () { return Object.keys(data.bookmarks); },
+    bookmarkKeys: function () { return Object.keys(data.bookmarks).filter(isWordKey); },
+    bookmarkKeysFor: function (prefix) { return Object.keys(data.bookmarks).filter(function (k) { return hasPrefix(k, prefix); }); },
+    moduleProgressCount: function (prefix) { return Object.keys(data.progress).filter(function (k) { return hasPrefix(k, prefix); }).length; },
 
     /* ---------- 메모 ---------- */
     pageKey: function (book, page) { return book + ':' + page; },
@@ -323,17 +332,32 @@
       return entry;
     },
     quizStats: function () {
-      var all = data.quizLog;
+      var all = data.quizLog.filter(function (q) { return isWordKey(q.key); });
       var correct = all.filter(function (q) { return q.correct; }).length;
       return { total: all.length, correct: correct, rate: all.length ? Math.round(correct / all.length * 100) : 0 };
     },
     quizLog: function () { return data.quizLog.slice(); },
+
+    /* ---------- 2·3권 세트별 퀴즈 기록 ---------- */
+    moduleQuiz: function (module, key) {
+      var rec = data.moduleQuiz[module + '|' + key];
+      return rec ? { correct: rec.correct || 0, total: rec.total || 0, at: rec.at || '' } : null;
+    },
+    logModuleQuiz: function (module, key, correct, total) {
+      var prev = data.moduleQuiz[module + '|' + key];
+      /* 같은 세트를 다시 풀면 더 잘 나온 기록을 남깁니다 */
+      if (!prev || correct > prev.correct || (correct === prev.correct && total > prev.total)) {
+        data.moduleQuiz[module + '|' + key] = { correct: correct, total: total, at: iso() };
+      }
+      changed('module-quiz');
+    },
 
     /* ---------- 오답노트 ---------- */
     wrongList: function () {
       var map = {};
       data.quizLog.forEach(function (q) {
         if (q.correct) return;
+        if (!isWordKey(q.key)) return;
         var cleared = data.clearWrong[q.key] || 0;
         if (new Date(q.at).getTime() <= cleared) return;
         if (!map[q.key]) map[q.key] = { key: q.key, count: 0, last: q.at };
@@ -369,6 +393,7 @@
     dueList: function () {
       var t = today();
       return Object.keys(data.progress).filter(function (k) {
+        if (!isWordKey(k)) return false;
         var p = data.progress[k];
         return p.due && p.due <= t;
       }).map(function (k) {

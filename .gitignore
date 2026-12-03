@@ -1,8 +1,18 @@
 # 공개 배포 시 교재 전체 데이터는 올리지 않습니다 (Supabase 로그인 뒤 내려받기).
 data/words-all.json
 data/words.csv
+data/vol2-munbeop.json
+data/vol3-hanja.json
+
+# dev/export_vol2_3_csv.py 가 만드는 Supabase 가져오기용 CSV
+data/grammar_*.csv
+data/kanji_*.csv
 
 # 개발용 산출물
 dev/shots/
 dev/*.log
 .DS_Store
+
+# 파이썬 캐시
+__pycache__/
+*.pyc

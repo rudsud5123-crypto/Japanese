@@ -78,8 +78,10 @@
   }
 
   var NAV = [
-    { id: 'home', label: '홈', title: '홈', kicker: '일본어 공부 · 단어장' },
+    { id: 'home', label: '홈', title: '홈', kicker: '일본어 공부 · 단어·문법·한자' },
     { id: 'words', label: '단어장', title: '단어장', kicker: '10,341개 단어' },
+    { id: 'grammar', label: '문법 2권', title: '2권 문법', kicker: '항목 161 · 확인문제 381' },
+    { id: 'kanji', label: '한자 3권', title: '3권 한자', kicker: '2,209자 · 부록 퀴즈 168' },
     { id: 'quiz', label: '퀴즈', title: '퀴즈', kicker: '객관식 · 주관식' },
     { id: 'review', label: '복습·노트', title: '복습·노트', kicker: '간격반복 · 오답 · 메모' },
     { id: 'more', label: '전체·설정', title: '전체·설정', kicker: '계정 · 동기화 · 데이터' }
@@ -167,14 +169,27 @@
           '</div>' +
         '</div>' +
       '</div>';
-      show('home');
+      showFatalChrome();
       return;
     }
     s.innerHTML = '<div class="stack" style="padding-top:24px">' +
       '<div class="error-card"><b>단어 데이터를 열 수 없어요</b>' + esc(Data.error) + '</div>' +
       '<button class="btn primary" data-action="reload">' + icon('refresh') + '다시 시도</button>' +
       '</div>';
-    show('home');
+    showFatalChrome();
+  }
+
+  /* 데이터를 못 열었을 때는 show()→renderScreen()→renderFatal() 무한 재귀를 피하려고
+     화면 전환만 직접 합니다. */
+  function showFatalChrome() {
+    State.screen = 'home';
+    $$('.screen').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-screen') === 'home'); });
+    $$('[data-nav]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-nav') === 'home'); });
+    var nav = NAV[0];
+    var t = $('#tb-title'), k = $('#tb-kicker');
+    if (t) t.textContent = nav.title;
+    if (k) k.textContent = nav.kicker;
+    updateChrome();
   }
 
   /* ========================================================================
@@ -367,7 +382,10 @@
         });
         break;
       case 'open-readme': openReadme(); break;
-      default: break;
+      default:
+        /* 2권 문법 · 3권 한자 화면의 동작 (js/app-vol2-3.js) */
+        if (a && a.indexOf('m-') === 0 && window.App23) window.App23.action(a, d, el);
+        break;
     }
   }
 
@@ -406,7 +424,11 @@
 
   function renderScreen() {
     if (!State.ready) { renderFatal(); return; }
-    var map = { home: screenHome, words: screenWords, quiz: screenQuiz, review: screenReview, more: screenMore };
+    var map = {
+      home: screenHome, words: screenWords, quiz: screenQuiz, review: screenReview, more: screenMore,
+      grammar: function () { if (window.App23) App23.screen('grammar'); },
+      kanji: function () { if (window.App23) App23.screen('kanji'); }
+    };
     (map[State.screen] || screenHome)();
     updateChrome();
     updateBadges();
@@ -421,7 +443,16 @@
     var total = Data.words.length || 1;
     var done = Store.progressCount();
     var pctText = pctTxt(done, total);
-    $('#tb-progress').innerHTML = pctText + '%<small>학습 진도</small>';
+    var progLabel = '학습 진도';
+    /* 문법·한자 화면에서는 그 교재의 진도를 보여 줍니다 */
+    if ((State.screen === 'grammar' || State.screen === 'kanji') && window.App23 && App23.progressInfo) {
+      var mod = App23.progressInfo(State.screen);
+      if (mod && mod.total) {
+        pctText = pctTxt(mod.done, mod.total);
+        progLabel = mod.label;
+      }
+    }
+    $('#tb-progress').innerHTML = pctText + '%<small>' + progLabel + '</small>';
     var sp = $('#sc-pct'); if (sp) sp.textContent = pctText;
     var sb = $('#sc-bar'); if (sb) sb.style.width = pct(done, total) + '%';
     var sc = $('#sc-count'); if (sc) sc.textContent = nf(done);
@@ -491,6 +522,11 @@
     html += '<div class="home-lead"><div class="hl-k">' + esc(prettyDate()) + '</div>' +
       '<div class="hl-t">오늘도 <em>한 걸음</em>씩,<br>일본어.</div>' +
       '<div class="hl-s">1·2·3권 ' + nf(total) + '개 중 <b class="num">' + nf(done) + '</b>개를 만났어요.</div></div>';
+
+    html += '<div class="home-jump">' +
+      '<button data-action="go" data-nav="grammar"><b>2권 문법</b><span>항목 161 · 문제 381</span></button>' +
+      '<button data-action="go" data-nav="kanji"><b>3권 한자</b><span>2,209자 · 부록 퀴즈</span></button>' +
+      '</div>';
 
     html += '<div class="today-card">' +
       '<div class="tc-top"><div><div class="tc-k">오늘의 목표 · ' + goal + '단어</div>' +
@@ -563,12 +599,12 @@
       html += '<div class="empty"><b>아직 본 단어가 없어요</b>단어장에서 하나 열어 보면 여기에 쌓여요.</div>';
     }
 
-    /* 다음 교재 */
-    html += '<div class="section-hd"><h2>다음 교재</h2><span class="small dim">준비 중</span></div>' +
+    /* 교재 */
+    html += '<div class="section-hd"><h2>교재</h2><span class="small dim">2·3권 열렸어요</span></div>' +
       '<div class="module-strip">' +
-      '<div class="module-card"><div class="m-k">2권 · 문법</div><div class="m-t">문형과 예문</div><div class="m-n">검수 마치고 연결 예정</div></div>' +
-      '<div class="module-card"><div class="m-k">3권 · 한자</div><div class="m-t">2,209자</div><div class="m-n">획·부수·음훈</div></div>' +
-      '<div class="module-card"><div class="m-k">4권 · 독해</div><div class="m-t">190편</div><div class="m-n">669문항</div></div>' +
+      '<button class="module-card live" data-action="go" data-nav="grammar"><div class="m-k">2권 · 문법</div><div class="m-t">문형과 예문</div><div class="m-n">항목 161 · 문제 381 · 열기 →</div></button>' +
+      '<button class="module-card live" data-action="go" data-nav="kanji"><div class="m-k">3권 · 한자</div><div class="m-t">2,209자</div><div class="m-n">획·부수·음훈 · 열기 →</div></button>' +
+      '<div class="module-card"><div class="m-k">4권 · 독해</div><div class="m-t">190편</div><div class="m-n">669문항 · 준비 중</div></div>' +
       '<div class="module-card"><div class="m-k">5권 · 청해</div><div class="m-t">276문항</div><div class="m-n">스크립트·딕테이션</div></div>' +
       '<div class="module-card"><div class="m-k">6권 · 회화</div><div class="m-t">38상황</div><div class="m-n">313문장</div></div>' +
       '</div>';
@@ -591,7 +627,9 @@
     var section = f.section ? Data.section(f.section) : null;
     var bookMeta = Data.books.filter(function (b) { return b.id === f.book; })[0] || Data.books[0];
 
-    var html = '<div class="words-tools">';
+    var html = '';
+    if (window.App23) html += App23.subjectBar('words');
+    html += '<div class="words-tools">';
     html += '<div class="book-switch">';
     Data.books.forEach(function (b) {
       html += '<button class="' + (f.book === b.id ? 'on' : '') + '" data-action="set-book" data-book="' + b.id + '">' +
@@ -1515,22 +1553,23 @@
     html += '</div><div class="stack">';
 
     /* 교재 현황 */
-    html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">교재 현황</span><span class="s">8권 검수 완료</span></div>' +
-      '<div class="kv"><span>1-1·1-2·1-3권 단어</span><b class="num">10,341개 · 사용 중</b></div>' +
-      '<div class="kv"><span>2권 문법</span><b class="dim">준비 중</b></div>' +
-      '<div class="kv"><span>3권 한자</span><b class="dim">2,209자 · 준비 중</b></div>' +
-      '<div class="kv"><span>4권 독해</span><b class="dim">190편 · 669문항</b></div>' +
-      '<div class="kv"><span>5권 청해</span><b class="dim">276문항</b></div>' +
-      '<div class="kv"><span>6권 회화</span><b class="dim">38상황 · 313문장</b></div>' +
-      '<div class="ac-note">이번 버전은 단어장(1~3권)까지예요. 다음 교재도 같은 화면 구조로 이어 붙일 수 있게 만들었어요.</div></div>';
+    html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">교재 현황</span><span class="s">1~3권 사용 중</span></div>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="words"><span>1-1·1-2·1-3권 단어</span><b class="num">10,341개 · 사용 중</b></button>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="grammar"><span>2권 문법</span><b>161항목 · 381문항 · 열기</b></button>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="kanji"><span>3권 한자</span><b>2,209자 · 퀴즈 168 · 열기</b></button>' +
+      '<div class="kv"><span>4권 독해</span><b class="dim">190편 · 669문항 · 준비 중</b></div>' +
+      '<div class="kv"><span>5권 청해</span><b class="dim">276문항 · 준비 중</b></div>' +
+      '<div class="kv"><span>6권 회화</span><b class="dim">38상황 · 313문장 · 준비 중</b></div>' +
+      '<div class="ac-note">1~3권 단어는 이미 들어 있고, 2권 문법과 3권 한자는 이번에 추가됐어요. 4권부터도 같은 화면 구조로 붙일 수 있습니다.</div></div>';
 
     /* 정보 */
     html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">앱 정보</span></div>' +
-      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.0.0') + '</b></div>' +
+      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.1.0 (2·3권)') + '</b></div>' +
       '<div class="kv"><span>단어 출처</span><b>분류별 단어장 1-1~1-3</b></div>' +
+      '<div class="kv"><span>문법·한자</span><b>2권 문법 · 3권 한자</b></div>' +
       '<div class="kv"><span>급수 기준</span><b>교재 권·분류 표기</b></div>' +
       '<div class="footer-note" style="margin-top:10px">급수는 교재 구성(1-1권 N5·N4·N3 / 1-2권 N2 / 1-3권 N1)과 분류명의 N표기를 기준으로 붙였어요. 1-1권의 기초 분류는 N5, JLPT 기출 구간은 N4, 이후 확장은 N3로 추정했습니다.<br><br>' +
-      '개인 메모·예문·오답은 공개 파일에 들어가지 않아요. 로그인 기록은 Supabase RLS로 본인만 읽고 쓸 수 있어요. 공개 배포에서는 교재 단어 파일도 빼고, 로그인한 뒤 서버에서만 받아옵니다.</div>' +
+      '개인 메모·예문·오답은 공개 파일에 들어가지 않아요. 로그인 기록은 Supabase RLS로 본인만 읽고 쓸 수 있어요. 공개 배포에서는 교재 파일(단어·문법·한자)도 빼고, 로그인한 뒤 서버에서만 받아옵니다.</div>' +
       '</div>';
 
     html += '</div></div>';
