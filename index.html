@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100F0D">
-<meta name="description" content="일본어 단어장 10,341개 + 2권 문법 161항목 + 3권 한자 2,209자 — 폰과 PC에서 이어 공부하는 개인 학습 웹앱">
-<title>일본어 공부 · 단어장 · 문법 · 한자</title>
+<meta name="description" content="일본어 단어장 10,341개 + 2권 문법 + 3권 한자 + 4권 독해·5권 청해·6권 회화 — 폰과 PC에서 이어 공부하는 개인 학습 웹앱">
+<title>일본어 공부 · 단어장 · 문법 · 한자 · 독해 · 청해 · 회화</title>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/vol2-3.css">
+<link rel="stylesheet" href="css/vol4-6.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23100F0D'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23D9A85C' font-family='serif'%3E日%3C/text%3E%3C/svg%3E">
 </head>
@@ -57,7 +58,7 @@
       <div class="brand-mark">日</div>
       <div>
         <div class="brand-title">일본어 공부</div>
-        <div class="brand-sub">단어장 1·2·3권 · 10,341</div>
+        <div class="brand-sub">교재 1~6권 · 단어 10,341</div>
       </div>
     </div>
     <nav class="side-nav" id="side-nav">
@@ -65,6 +66,9 @@
       <button class="side-item" data-nav="words"><svg class="ic"><use href="#i-book"/></svg><span>단어장</span></button>
       <button class="side-item" data-nav="grammar"><svg class="ic"><use href="#i-grammar"/></svg><span>문법 2권</span></button>
       <button class="side-item" data-nav="kanji"><svg class="ic"><use href="#i-kanji"/></svg><span>한자 3권</span></button>
+      <button class="side-item" data-nav="dokhae"><svg class="ic"><use href="#i-book"/></svg><span>독해 4권</span></button>
+      <button class="side-item" data-nav="cheonghae"><svg class="ic"><use href="#i-speaker"/></svg><span>청해 5권</span></button>
+      <button class="side-item" data-nav="hoehwa"><svg class="ic"><use href="#i-note"/></svg><span>회화 6권</span></button>
       <button class="side-item" data-nav="quiz"><svg class="ic"><use href="#i-cards"/></svg><span>퀴즈</span></button>
       <button class="side-item" data-nav="review"><svg class="ic"><use href="#i-refresh"/></svg><span>복습·노트</span><span class="side-badge" id="side-wrong-badge" hidden>0</span></button>
       <button class="side-item" data-nav="more"><svg class="ic"><use href="#i-sliders"/></svg><span>전체·설정</span></button>
@@ -99,6 +103,9 @@
       <section class="screen" id="screen-words" data-screen="words"></section>
       <section class="screen" id="screen-grammar" data-screen="grammar"></section>
       <section class="screen" id="screen-kanji" data-screen="kanji"></section>
+      <section class="screen" id="screen-dokhae" data-screen="dokhae"></section>
+      <section class="screen" id="screen-cheonghae" data-screen="cheonghae"></section>
+      <section class="screen" id="screen-hoehwa" data-screen="hoehwa"></section>
       <section class="screen" id="screen-quiz" data-screen="quiz"></section>
       <section class="screen" id="screen-review" data-screen="review"></section>
       <section class="screen" id="screen-more" data-screen="more"></section>
@@ -134,7 +141,11 @@
 <script src="js/data.js"></script>
 <script src="js/data-vol2.js"></script>
 <script src="js/data-vol3.js"></script>
+<script src="js/data-vol4.js"></script>
+<script src="js/data-vol5.js"></script>
+<script src="js/data-vol6.js"></script>
 <script src="js/app-vol2-3.js"></script>
+<script src="js/app-vol4-6.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

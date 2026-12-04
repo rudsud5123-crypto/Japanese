@@ -19,5 +19,5 @@
 window.JP_CONFIG = {
   supabaseUrl: "https://YOUR-PROJECT.supabase.co",
   supabaseAnonKey: "YOUR-ANON-PUBLIC-KEY",
-  appVersion: "1.1.0 (2·3권)"
+  appVersion: "1.2.0 (2~6권)"
 };

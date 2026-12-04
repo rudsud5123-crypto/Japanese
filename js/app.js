@@ -78,10 +78,13 @@
   }
 
   var NAV = [
-    { id: 'home', label: '홈', title: '홈', kicker: '일본어 공부 · 단어·문법·한자' },
+    { id: 'home', label: '홈', title: '홈', kicker: '일본어 공부 · 단어·문법·한자·독해·청해·회화' },
     { id: 'words', label: '단어장', title: '단어장', kicker: '10,341개 단어' },
     { id: 'grammar', label: '문법 2권', title: '2권 문법', kicker: '항목 161 · 확인문제 381' },
     { id: 'kanji', label: '한자 3권', title: '3권 한자', kicker: '2,209자 · 부록 퀴즈 168' },
+    { id: 'dokhae', label: '독해 4권', title: '4권 독해', kicker: '지문 240편 · 문제 669' },
+    { id: 'cheonghae', label: '청해 5권', title: '5권 청해', kicker: '문제 276 · 딕테이션 20 · 음원 74' },
+    { id: 'hoehwa', label: '회화 6권', title: '6권 회화', kicker: '상황 38 · 패턴 76 · 말하기 114' },
     { id: 'quiz', label: '퀴즈', title: '퀴즈', kicker: '객관식 · 주관식' },
     { id: 'review', label: '복습·노트', title: '복습·노트', kicker: '간격반복 · 오답 · 메모' },
     { id: 'more', label: '전체·설정', title: '전체·설정', kicker: '계정 · 동기화 · 데이터' }
@@ -385,6 +388,8 @@
       default:
         /* 2권 문법 · 3권 한자 화면의 동작 (js/app-vol2-3.js) */
         if (a && a.indexOf('m-') === 0 && window.App23) window.App23.action(a, d, el);
+        /* 4·5·6권 화면의 동작 (js/app-vol4-6.js) */
+        else if (a && /^v[456]-/.test(a) && window.App46) window.App46.action(a, d, el);
         break;
     }
   }
@@ -427,7 +432,10 @@
     var map = {
       home: screenHome, words: screenWords, quiz: screenQuiz, review: screenReview, more: screenMore,
       grammar: function () { if (window.App23) App23.screen('grammar'); },
-      kanji: function () { if (window.App23) App23.screen('kanji'); }
+      kanji: function () { if (window.App23) App23.screen('kanji'); },
+      dokhae: function () { if (window.App46) App46.screen('dokhae'); },
+      cheonghae: function () { if (window.App46) App46.screen('cheonghae'); },
+      hoehwa: function () { if (window.App46) App46.screen('hoehwa'); }
     };
     (map[State.screen] || screenHome)();
     updateChrome();
@@ -444,13 +452,13 @@
     var done = Store.progressCount();
     var pctText = pctTxt(done, total);
     var progLabel = '학습 진도';
-    /* 문법·한자 화면에서는 그 교재의 진도를 보여 줍니다 */
-    if ((State.screen === 'grammar' || State.screen === 'kanji') && window.App23 && App23.progressInfo) {
-      var mod = App23.progressInfo(State.screen);
-      if (mod && mod.total) {
-        pctText = pctTxt(mod.done, mod.total);
-        progLabel = mod.label;
-      }
+    /* 문법·한자·독해·청해·회화 화면에서는 그 교재의 진도를 보여 줍니다 */
+    var mod = null;
+    if (window.App23 && App23.progressInfo) mod = App23.progressInfo(State.screen);
+    if (!mod && window.App46 && App46.progressInfo) mod = App46.progressInfo(State.screen);
+    if (mod && mod.total) {
+      pctText = pctTxt(mod.done, mod.total);
+      progLabel = mod.label;
     }
     $('#tb-progress').innerHTML = pctText + '%<small>' + progLabel + '</small>';
     var sp = $('#sc-pct'); if (sp) sp.textContent = pctText;
@@ -524,8 +532,12 @@
       '<div class="hl-s">1·2·3권 ' + nf(total) + '개 중 <b class="num">' + nf(done) + '</b>개를 만났어요.</div></div>';
 
     html += '<div class="home-jump">' +
+      '<button data-action="go" data-nav="words"><b>단어장</b><span>10,341개</span></button>' +
       '<button data-action="go" data-nav="grammar"><b>2권 문법</b><span>항목 161 · 문제 381</span></button>' +
       '<button data-action="go" data-nav="kanji"><b>3권 한자</b><span>2,209자 · 부록 퀴즈</span></button>' +
+      '<button data-action="go" data-nav="dokhae"><b>4권 독해</b><span>지문 240 · 문제 669</span></button>' +
+      '<button data-action="go" data-nav="cheonghae"><b>5권 청해</b><span>문제 276 · 음원 74</span></button>' +
+      '<button data-action="go" data-nav="hoehwa"><b>6권 회화</b><span>상황 38 · 패턴 76</span></button>' +
       '</div>';
 
     html += '<div class="today-card">' +
@@ -600,13 +612,13 @@
     }
 
     /* 교재 */
-    html += '<div class="section-hd"><h2>교재</h2><span class="small dim">2·3권 열렸어요</span></div>' +
+    html += '<div class="section-hd"><h2>교재</h2><span class="small dim">2~6권 다 열렸어요</span></div>' +
       '<div class="module-strip">' +
       '<button class="module-card live" data-action="go" data-nav="grammar"><div class="m-k">2권 · 문법</div><div class="m-t">문형과 예문</div><div class="m-n">항목 161 · 문제 381 · 열기 →</div></button>' +
       '<button class="module-card live" data-action="go" data-nav="kanji"><div class="m-k">3권 · 한자</div><div class="m-t">2,209자</div><div class="m-n">획·부수·음훈 · 열기 →</div></button>' +
-      '<div class="module-card"><div class="m-k">4권 · 독해</div><div class="m-t">190편</div><div class="m-n">669문항 · 준비 중</div></div>' +
-      '<div class="module-card"><div class="m-k">5권 · 청해</div><div class="m-t">276문항</div><div class="m-n">스크립트·딕테이션</div></div>' +
-      '<div class="module-card"><div class="m-k">6권 · 회화</div><div class="m-t">38상황</div><div class="m-n">313문장</div></div>' +
+      '<button class="module-card live" data-action="go" data-nav="dokhae"><div class="m-k">4권 · 독해</div><div class="m-t">240편</div><div class="m-n">669문항 · 해설·해석 · 열기 →</div></button>' +
+      '<button class="module-card live" data-action="go" data-nav="cheonghae"><div class="m-k">5권 · 청해</div><div class="m-t">276문항</div><div class="m-n">음원·대본·딕테이션 · 열기 →</div></button>' +
+      '<button class="module-card live" data-action="go" data-nav="hoehwa"><div class="m-k">6권 · 회화</div><div class="m-t">38상황</div><div class="m-n">패턴 76 · 말하기 114 · 열기 →</div></button>' +
       '</div>';
 
     /* 오늘 퀴즈 현황 */
@@ -1553,20 +1565,20 @@
     html += '</div><div class="stack">';
 
     /* 교재 현황 */
-    html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">교재 현황</span><span class="s">1~3권 사용 중</span></div>' +
+    html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">교재 현황</span><span class="s">1~6권 사용 중</span></div>' +
       '<button class="kv kv-btn" data-action="go" data-nav="words"><span>1-1·1-2·1-3권 단어</span><b class="num">10,341개 · 사용 중</b></button>' +
       '<button class="kv kv-btn" data-action="go" data-nav="grammar"><span>2권 문법</span><b>161항목 · 381문항 · 열기</b></button>' +
       '<button class="kv kv-btn" data-action="go" data-nav="kanji"><span>3권 한자</span><b>2,209자 · 퀴즈 168 · 열기</b></button>' +
-      '<div class="kv"><span>4권 독해</span><b class="dim">190편 · 669문항 · 준비 중</b></div>' +
-      '<div class="kv"><span>5권 청해</span><b class="dim">276문항 · 준비 중</b></div>' +
-      '<div class="kv"><span>6권 회화</span><b class="dim">38상황 · 313문장 · 준비 중</b></div>' +
-      '<div class="ac-note">1~3권 단어는 이미 들어 있고, 2권 문법과 3권 한자는 이번에 추가됐어요. 4권부터도 같은 화면 구조로 붙일 수 있습니다.</div></div>';
+      '<button class="kv kv-btn" data-action="go" data-nav="dokhae"><span>4권 독해</span><b>240편 · 669문항 · 열기</b></button>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="cheonghae"><span>5권 청해</span><b>276문항 · 음원 74 · 열기</b></button>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="hoehwa"><span>6권 회화</span><b>38상황 · 패턴 76 · 열기</b></button>' +
+      '<div class="ac-note">모든 책이 같은 화면 구조로 연결되어 있어요. 교재 본문은 공개 파일에 넣지 않고 로그인 뒤 서버에서 받아 옵니다.</div></div>';
 
     /* 정보 */
     html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">앱 정보</span></div>' +
-      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.1.0 (2·3권)') + '</b></div>' +
+      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.2.0 (2~6권)') + '</b></div>' +
       '<div class="kv"><span>단어 출처</span><b>분류별 단어장 1-1~1-3</b></div>' +
-      '<div class="kv"><span>문법·한자</span><b>2권 문법 · 3권 한자</b></div>' +
+      '<div class="kv"><span>문법·한자·독해·청해·회화</span><b>2~6권 수록</b></div>' +
       '<div class="kv"><span>급수 기준</span><b>교재 권·분류 표기</b></div>' +
       '<div class="footer-note" style="margin-top:10px">급수는 교재 구성(1-1권 N5·N4·N3 / 1-2권 N2 / 1-3권 N1)과 분류명의 N표기를 기준으로 붙였어요. 1-1권의 기초 분류는 N5, JLPT 기출 구간은 N4, 이후 확장은 N3로 추정했습니다.<br><br>' +
       '개인 메모·예문·오답은 공개 파일에 들어가지 않아요. 로그인 기록은 Supabase RLS로 본인만 읽고 쓸 수 있어요. 공개 배포에서는 교재 파일(단어·문법·한자)도 빼고, 로그인한 뒤 서버에서만 받아옵니다.</div>' +

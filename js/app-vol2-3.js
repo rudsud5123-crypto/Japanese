@@ -56,7 +56,10 @@
     var items = [
       { id: 'words', label: '단어', sub: '1~3권' },
       { id: 'grammar', label: '문법', sub: '2권' },
-      { id: 'kanji', label: '한자', sub: '3권' }
+      { id: 'kanji', label: '한자', sub: '3권' },
+      { id: 'dokhae', label: '독해', sub: '4권' },
+      { id: 'cheonghae', label: '청해', sub: '5권' },
+      { id: 'hoehwa', label: '회화', sub: '6권' }
     ];
     return '<div class="subject-switch" role="tablist" aria-label="교재 전환">' +
       items.map(function (it) {

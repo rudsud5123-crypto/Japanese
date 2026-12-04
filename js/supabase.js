@@ -224,6 +224,31 @@
         method: 'DELETE',
         headers: { Prefer: 'return=minimal' }
       });
+    },
+
+    /* ---------- Storage (비공개 버킷 japanese-audio) ---------- */
+    /* 로그인 토큰으로 짧게 유효한 서명 URL 을 받습니다 (기본 1시간). */
+    storageSignedUrl: async function (bucket, path, expires) {
+      await this.ensureFresh();
+      var res = await this._request('/storage/v1/object/sign/' + bucket + '/' + encodeURI(path), {
+        method: 'POST',
+        body: { expiresIn: expires || 3600 }
+      });
+      var signed = res && (res.signedURL || res.signedUrl || res.signed_url);
+      if (!signed) throw new Error('서명 URL 을 받지 못했습니다');
+      if (signed.charAt(0) === '/') return this.url + '/storage/v1' + signed;
+      return signed;
+    },
+
+    /* 서명 URL 이 막혔을 때 authenticated 다운로드로 Blob URL 을 만듭니다. */
+    storageBlobUrl: async function (bucket, path) {
+      await this.ensureFresh();
+      var res = await fetch(this.url + '/storage/v1/object/authenticated/' + bucket + '/' + encodeURI(path), {
+        headers: this._headers()
+      });
+      if (!res.ok) throw new Error('음원을 내려받지 못했습니다 (HTTP ' + res.status + ')');
+      var blob = await res.blob();
+      return URL.createObjectURL(blob);
     }
   };
 

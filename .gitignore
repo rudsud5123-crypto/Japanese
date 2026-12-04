@@ -3,10 +3,21 @@ data/words-all.json
 data/words.csv
 data/vol2-munbeop.json
 data/vol3-hanja.json
+data/vol4-dokhae.json
+data/vol5-cheonghae.json
+data/vol6-hoehwa.json
+
+# 5권·6권 음원 (Supabase Storage 비공개 버킷 japanese-audio 로만 배포)
+data/audio/
 
 # dev/export_vol2_3_csv.py 가 만드는 Supabase 가져오기용 CSV
 data/grammar_*.csv
 data/kanji_*.csv
+
+# dev/export_vol4_6_csv.py 가 만드는 Supabase 가져오기용 CSV
+data/dokhae_*.csv
+data/cheonghae_*.csv
+data/hoehwa_*.csv
 
 # 개발용 산출물
 dev/shots/

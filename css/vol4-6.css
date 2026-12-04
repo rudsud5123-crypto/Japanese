@@ -1,0 +1,239 @@
+/* ============================================================================
+   4권 독해 · 5권 청해 · 6권 회화 화면 스타일
+   (css/app.css · css/vol2-3.css 의 토큰과 컴포넌트를 그대로 이어 씁니다)
+   ========================================================================== */
+
+.jp{font-family:var(--font-jp); word-break:keep-all; overflow-wrap:anywhere}
+
+/* ---------- 교재 전환 바: 6권까지 ---------- */
+.subject-switch{overflow-x:auto; scrollbar-width:none}
+.subject-switch::-webkit-scrollbar{display:none}
+.subject-switch button{flex:1 0 52px; min-width:52px}
+@media (min-width:1000px){ .subject-switch{max-width:560px} }
+
+/* 사이드바 항목이 늘어나도 넘치지 않게 */
+@media (min-width:1000px){
+  .side-nav{overflow-y:auto; min-height:0; flex:0 1 auto}
+}
+
+/* ---------- 탭 ---------- */
+.v46-tabs button{font-size:var(--fs-11); padding:0 4px}
+.v46-tabs6{display:grid; grid-template-columns:repeat(3,1fr); gap:4px}
+.v46-tabs6 button{height:34px}
+@media (min-width:1000px){
+  .v46-tabs6{grid-template-columns:repeat(6,1fr)}
+  .v46-tabs6 button{font-size:var(--fs-12)}
+}
+
+/* ---------- 목록 행 공통 ---------- */
+.dlist,.clist,.hlist{display:flex; flex-direction:column}
+.drow,.crow,.hrow{
+  display:grid; grid-template-columns:30px minmax(0,1fr) 20px; gap:9px; align-items:center;
+  width:100%; text-align:left; padding:11px 4px 11px 0; border-bottom:1px solid var(--line-soft);
+  transition:background .12s var(--ease);
+}
+.drow:hover,.crow:hover,.hrow:hover{background:var(--accent-softer)}
+.drow.sel,.crow.sel,.hrow.sel{background:var(--accent-softer); box-shadow:inset 2px 0 0 var(--accent)}
+.drow-no,.crow-no,.hrow-no{font-size:var(--fs-11); color:var(--text-3); text-align:right}
+.drow-mid,.crow-mid,.hrow-mid{min-width:0; display:flex; flex-direction:column; gap:2px}
+.drow-t,.crow-t,.hrow-t{
+  font-size:var(--fs-13); font-weight:600; line-height:1.4; letter-spacing:-.01em;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.drow-s,.crow-s,.hrow-s{font-size:var(--fs-11); color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.crow-s .au{color:var(--accent); font-weight:600}
+.drow-flag,.crow-flag,.hrow-flag{display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--text-3)}
+.drow-flag .ic,.crow-flag .ic,.hrow-flag .ic{width:14px; height:14px}
+.drow-flag .st,.crow-flag .st,.hrow-flag .st{width:6px; height:6px; border-radius:99px; background:transparent}
+.drow-flag .st.known,.crow-flag .st.known,.hrow-flag .st.known{background:var(--sage)}
+.drow-flag .st.learning,.crow-flag .st.learning,.hrow-flag .st.learning{background:var(--accent-dim)}
+.drow-flag .st.review,.crow-flag .st.review,.hrow-flag .st.review{background:var(--accent)}
+.drow .star-on,.crow .star-on,.hrow .star-on{color:var(--accent)}
+
+/* ---------- 4권 · 지문 ---------- */
+.v46-passage{margin-top:14px; display:flex; flex-direction:column; gap:12px}
+.v4-para{
+  font-family:var(--font-jp); font-size:var(--fs-15); line-height:1.95; letter-spacing:.01em;
+  color:var(--text); word-break:keep-all; overflow-wrap:anywhere; white-space:pre-wrap;
+}
+.v46-tables{margin-top:12px; display:flex; flex-direction:column; gap:10px}
+
+/* 접기/펼치기 줄 */
+.sec-toggle{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+  margin-top:12px; padding:11px 13px; border-radius:11px; text-align:left;
+  background:var(--card); border:1px solid var(--line-soft); color:var(--text-2); font-size:var(--fs-12); font-weight:600;
+  transition:border-color .15s var(--ease), background .15s var(--ease);
+}
+.sec-toggle:hover{border-color:var(--accent-dim)}
+.sec-toggle.on{background:var(--accent-softer); border-color:var(--line-soft); color:var(--text)}
+.sec-toggle .st-r{display:inline-flex; align-items:center; gap:7px; flex:none; color:var(--text-3)}
+.sec-toggle .st-r .ic{width:15px; height:15px}
+
+/* 문장별 해석 */
+.v4-tr-list{margin-top:9px; display:flex; flex-direction:column; border:1px solid var(--line-soft); border-radius:12px; overflow:hidden; background:var(--card)}
+.v4-tr{display:grid; grid-template-columns:24px minmax(0,1fr); gap:8px; padding:10px 12px; border-bottom:1px solid var(--line-soft)}
+.v4-tr:last-child{border-bottom:0}
+.v4-tr .tr-n{font-size:10px; color:var(--text-3); text-align:right; padding-top:3px}
+.v4-tr .tr-mid{min-width:0}
+.v4-tr .tr-jp{font-family:var(--font-jp); font-size:var(--fs-13); line-height:1.65; word-break:keep-all; overflow-wrap:anywhere}
+.v4-tr .tr-rd{font-size:var(--fs-11); color:var(--accent); margin-top:2px}
+.v4-tr .tr-ko{font-size:var(--fs-12); color:var(--text-2); margin-top:2px; line-height:1.55}
+
+/* 상세 안 문항 카드 */
+.v46-qcard{
+  margin-top:10px; padding:13px 14px; border-radius:var(--r-md);
+  background:var(--card); border:1px solid var(--line-soft);
+}
+.v46-qcard .qc-hd{display:flex; gap:8px; align-items:flex-start}
+.v46-qcard .qc-n{font-size:var(--fs-11); color:var(--accent); flex:none; padding-top:3px}
+.v46-qcard .qc-q{font-family:var(--font-jp); font-size:var(--fs-15); font-weight:600; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere}
+.v46-qcard .choices{margin-top:10px}
+.v46-qcard .choice{font-size:var(--fs-12)}
+.v46-qbody .choices{margin-top:12px}
+.v46-exp{margin-top:14px; padding:12px 13px; border-radius:11px; background:var(--bg-deep); border:1px solid var(--line-soft)}
+.v46-exp .blk-k{font-size:10px; color:var(--text-3); letter-spacing:.03em; margin-bottom:4px}
+.v46-exp .blk-t{font-size:var(--fs-12); color:var(--text-2); line-height:1.65; word-break:keep-all}
+
+/* 안내 칩 */
+.v46-note{
+  display:flex; align-items:center; gap:7px; margin-top:8px; padding:8px 11px; border-radius:10px;
+  font-size:var(--fs-11); color:var(--text-2); background:var(--accent-softer); border:1px solid var(--line-soft);
+}
+.v46-note .ic{width:14px; height:14px; color:var(--accent); flex:none}
+
+/* ---------- 오디오 ---------- */
+.audio-bar{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px}
+.audio-bar .btn{flex:0 0 auto}
+.audio-bar .btn .ic{width:15px; height:15px}
+.view-bar{display:flex; gap:6px; margin-top:7px}
+.view-bar .btn{flex:1}
+.view-bar .btn .ic{width:15px; height:15px}
+
+/* ---------- 모듈 머리 줄바꿈 ---------- */
+.module-hero .mh-s{word-break:keep-all}
+
+/* ---------- 5권 · 대본/해석 ---------- */
+.v46-script{
+  margin-top:8px; padding:12px 13px; border-radius:12px;
+  background:var(--bg-deep); border:1px solid var(--line-soft);
+  display:flex; flex-direction:column; gap:7px;
+}
+.sc-line{display:flex; gap:8px; align-items:flex-start}
+.sc-who{
+  flex:none; min-width:32px; font-size:10px; color:var(--accent);
+  padding-top:3px; font-weight:600;
+}
+.sc-txt{flex:1; min-width:0; font-family:var(--font-jp); font-size:var(--fs-13); line-height:1.7; word-break:keep-all; overflow-wrap:anywhere}
+.sc-spk{flex:none; width:26px; height:26px; display:grid; place-items:center; color:var(--text-3); border-radius:8px}
+.sc-spk:hover{color:var(--accent); background:var(--accent-softer)}
+.sc-spk .ic{width:14px; height:14px}
+.v46-trans{
+  margin-top:8px; padding:12px 13px; border-radius:12px; background:var(--card); border:1px solid var(--line-soft);
+  font-size:var(--fs-12); color:var(--text-2); line-height:1.75; word-break:keep-all; overflow-wrap:anywhere;
+}
+.v46-trans.jp{font-family:var(--font-jp)}
+
+/* ---------- 5권 부가 카드 (딕테이션·발화·예제) ---------- */
+.v46-cards{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+.v46-card{padding:14px; border-radius:var(--r-md); background:var(--card); border:1px solid var(--line-soft)}
+.v46-card .vc-hd{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+.v46-card .vc-jp{font-family:var(--font-jp); font-size:var(--fs-15); line-height:1.7; word-break:keep-all; overflow-wrap:anywhere}
+.v46-card .vc-sit{font-size:var(--fs-12); color:var(--text-2); line-height:1.65; word-break:keep-all}
+.v46-card .choices{margin-top:10px}
+.v46-card .choice{font-size:var(--fs-12)}
+.dict-row{display:flex; gap:6px; margin-top:10px; align-items:center}
+.dict-input{
+  flex:1; min-width:0; height:44px; padding:0 12px; border-radius:var(--r-md);
+  background:var(--bg-deep); border:1px solid var(--line); outline:0; font-size:var(--fs-15);
+}
+.dict-input:focus{border-color:var(--accent-dim); box-shadow:0 0 0 3px var(--accent-softer)}
+.dict-row .btn{flex:none}
+
+/* ---------- 부록 아코디언 ---------- */
+.v46-guides{margin-top:12px; display:flex; flex-direction:column; gap:7px}
+.v46-acc{border:1px solid var(--line-soft); border-radius:12px; background:var(--card); overflow:hidden}
+.v46-acc.on{border-color:var(--accent-dim)}
+.v46-acc-hd{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:13px 14px; text-align:left}
+.v46-acc-hd .acc-t{font-size:var(--fs-13); font-weight:600; line-height:1.4}
+.v46-acc-hd .acc-r{display:inline-flex; align-items:center; gap:7px; flex:none; color:var(--text-3)}
+.v46-acc-hd .acc-r .ic{width:15px; height:15px}
+.v46-acc-body{padding:0 14px 14px; display:flex; flex-direction:column; gap:10px}
+.v46-keigo{padding:18px; border-radius:var(--r-xl); background:linear-gradient(180deg,var(--card-2),var(--card)); border:1px solid var(--line); margin-top:12px}
+
+/* ============================================================================
+   6권 · 회화
+   ========================================================================== */
+.v6-lines{margin-top:12px; display:flex; flex-direction:column; gap:8px}
+.v6-line{
+  display:grid; grid-template-columns:52px minmax(0,1fr); gap:10px; align-items:flex-start;
+  padding:11px 12px; border-radius:12px; background:var(--card); border:1px solid var(--line-soft);
+}
+.v6-who{
+  font-size:var(--fs-11); font-weight:700; color:var(--accent);
+  padding-top:2px; word-break:keep-all;
+}
+.v6-body{min-width:0}
+.v6-jp{
+  font-family:var(--font-jp); font-size:var(--fs-15); line-height:1.7;
+  word-break:keep-all; overflow-wrap:anywhere; display:flex; align-items:flex-start; gap:6px;
+}
+.v6-jp .sc-spk{margin-top:-3px}
+.v6-rd{font-size:var(--fs-11); color:var(--accent); margin-top:3px; line-height:1.5; word-break:break-all}
+.v6-ko{font-size:var(--fs-12); color:var(--text-2); margin-top:3px; line-height:1.6; word-break:keep-all}
+
+.v6-pattern{margin-top:9px; padding:13px 14px; border-radius:var(--r-md); background:var(--card); border:1px solid var(--line-soft)}
+.vp-hd{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.vp-p{font-family:var(--font-jp); font-size:var(--fs-15); font-weight:700; color:var(--accent); line-height:1.5}
+.vp-d{font-size:var(--fs-12); color:var(--text-2); margin-top:3px; line-height:1.6; word-break:keep-all}
+.vp-ex{margin-top:9px; display:flex; flex-direction:column; gap:8px; padding-top:9px; border-top:1px solid var(--line-soft)}
+.vp-ex-row .ve-jp{font-family:var(--font-jp); font-size:var(--fs-13); line-height:1.6; word-break:keep-all; overflow-wrap:anywhere}
+.vp-ex-row .ve-rd{font-size:10px; color:var(--text-3); margin-top:1px}
+.vp-ex-row .ve-ko{font-size:var(--fs-11); color:var(--text-2); margin-top:1px}
+
+.v6-subs{display:flex; flex-direction:column; gap:7px}
+.v6-sub{padding:11px 13px; border-radius:11px; background:var(--card); border:1px solid var(--line-soft)}
+.vs-l{font-size:var(--fs-11); color:var(--text-3)}
+.vs-jp{font-family:var(--font-jp); font-size:var(--fs-13); margin-top:3px; line-height:1.6; word-break:keep-all}
+.vs-rd{font-size:10px; color:var(--accent); margin-top:1px}
+.vs-ko{font-size:var(--fs-11); color:var(--text-2); margin-top:1px}
+
+.v6-vocab{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.vv{
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px; text-align:left;
+  padding:10px 12px; border-radius:11px; background:var(--card); border:1px solid var(--line-soft);
+  transition:border-color .15s var(--ease), background .15s var(--ease);
+}
+.vv:hover{border-color:var(--accent-dim); background:var(--accent-softer)}
+.vv-jp{font-family:var(--font-jp); font-size:var(--fs-15); line-height:1.4}
+.vv-rd{font-size:10px; color:var(--accent)}
+.vv-ko{font-size:var(--fs-11); color:var(--text-2); line-height:1.4}
+@media (max-width:420px){ .v6-vocab{grid-template-columns:1fr} }
+
+.v6-model{
+  margin-top:14px; padding:13px 14px; border-radius:var(--r-md);
+  background:var(--accent-softer); border:1px solid var(--line-soft);
+  display:flex; flex-direction:column; gap:3px; align-items:flex-start;
+}
+.v6-model .vm-k{font-size:10px; color:var(--accent); letter-spacing:.03em}
+.v6-model .vm-jp{font-family:var(--font-jp); font-size:var(--fs-15); line-height:1.65; word-break:keep-all; overflow-wrap:anywhere}
+.v6-model .vm-rd{font-size:var(--fs-11); color:var(--accent)}
+.v6-model .vm-ko{font-size:var(--fs-12); color:var(--text-2); line-height:1.6}
+.v6-model .btn{margin-top:6px}
+
+.v6-tests{display:flex; flex-direction:column; gap:8px}
+.v6-test{padding:12px 13px; border-radius:12px; background:var(--card); border:1px solid var(--line-soft)}
+.vt-q{font-size:var(--fs-12); color:var(--text); line-height:1.6; word-break:keep-all; display:flex; gap:7px; align-items:flex-start}
+.vt-n{font-size:10px; color:var(--accent); flex:none; padding-top:2px}
+.vt-a{font-family:var(--font-jp); font-size:var(--fs-13); color:var(--text-2); line-height:1.65; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); word-break:keep-all; overflow-wrap:anywhere}
+
+/* ---------- PC: 2단 ---------- */
+@media (min-width:1000px){
+  .drow,.crow,.hrow{grid-template-columns:38px minmax(0,1fr) 22px; padding:12px 6px 12px 0}
+  .drow-t,.crow-t,.hrow-t{font-size:var(--fs-15)}
+  .v4-para{font-size:var(--fs-17)}
+  .v6-jp{font-size:var(--fs-17)}
+}
+@media (min-width:1000px) and (max-width:1199px){
+  .v4-para{font-size:var(--fs-15)}
+}
