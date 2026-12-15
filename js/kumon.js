@@ -397,7 +397,7 @@
     /* 입력 */
     html += '<div class="k-input-card">' +
       '<div class="search k-search">' + icon('search') +
-      '<input id="k-input" type="search" inputmode="search" autocomplete="off" enterkeyhint="done" ' +
+      '<input id="k-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" ' +
       'placeholder="일본어·읽기·뜻 입력 (예: 食べる, たべる, 먹다)" value="' + esc(S.q) + '" aria-label="구몬 단어 입력">' +
       '<button class="clr" data-action="k-clear" aria-label="입력 지우기">' + icon('x') + '</button></div>' +
       '<div class="k-meta">' +
@@ -425,6 +425,10 @@
         S.q = input.value;
         renderCandidates();
       }, 120));
+      input.addEventListener('compositionend', function () {
+        S.q = input.value;
+        renderCandidates();
+      });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') { input.value = ''; S.q = ''; renderCandidates(); }
         if (e.key === 'Enter') {
