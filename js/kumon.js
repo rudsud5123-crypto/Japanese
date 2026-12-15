@@ -409,7 +409,7 @@
       '</div>';
 
     /* 필터 */
-    html += '<div class="k-filters">' + filterChips() + '</div>';
+    html += '<div class="k-filters"' + (db.words.length ? '' : ' hidden') + '>' + filterChips() + '</div>';
 
     /* 목록 */
     html += '<div class="k-list-hd"><div class="k-lh-l"><b>기록한 단어</b><span class="k-lh-n num" id="k-count"></span></div>' +
@@ -648,6 +648,7 @@
       pushWord(rec).then(function () { return pushEncounter(enc); }).catch(function () {});
       toast('이미 기록된 단어예요 · ' + rec.encounter_count + '번째 만남!');
       resetInput();
+      showFilters();
       renderList();
       renderStats();
       rerenderFilters();
@@ -672,6 +673,7 @@
     pushWord(word).then(function () { return pushEncounter(enc); }).catch(function () {});
     toast('기록했어요 · ' + bookLabel(w.book) + ' #' + w.num + ' · ' + w.page + '쪽');
     resetInput();
+    showFilters();
     renderList();
     renderStats();
     rerenderFilters();
@@ -703,6 +705,7 @@
     toast('구몬 전용 단어로 저장했어요');
     S.addOpen = false;
     resetInput();
+    showFilters();
     renderList();
     renderStats();
     rerenderFilters();
@@ -949,6 +952,10 @@
         break;
       default: break;
     }
+  }
+  function showFilters() {
+    var f = $('#screen-kumon .k-filters');
+    if (f) f.hidden = false;
   }
   function rerenderFilters() {
     var wrap = $('#screen-kumon .k-filters');

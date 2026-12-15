@@ -192,3 +192,9 @@
   .kr-main{padding:12px 6px 12px 14px}
   .kmt-acts{grid-template-columns:1fr 1fr 1fr}
 }
+
+/* 사이드바 항목이 하나 늘어도 낮은 화면에서 잘리지 않게 */
+@media (min-width:1000px){
+  .sidebar .side-nav{min-height:0; overflow-y:auto; scrollbar-width:thin}
+  .sidebar .side-card, .sidebar .side-foot{flex:none}
+}
