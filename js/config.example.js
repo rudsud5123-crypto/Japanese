@@ -19,5 +19,5 @@
 window.JP_CONFIG = {
   supabaseUrl: "https://YOUR-PROJECT.supabase.co",
   supabaseAnonKey: "YOUR-ANON-PUBLIC-KEY",
-  appVersion: "1.2.0 (2~6권)"
+  appVersion: "1.3.0 (구몬 단어장)"
 };

@@ -80,6 +80,7 @@
   var NAV = [
     { id: 'home', label: '홈', title: '홈', kicker: '일본어 공부 · 단어·문법·한자·독해·청해·회화' },
     { id: 'words', label: '단어장', title: '단어장', kicker: '10,341개 단어' },
+    { id: 'kumon', label: '구몬 단어장', title: '구몬 단어장', kicker: '구몬에서 만난 단어 · 교재 자동 매칭' },
     { id: 'grammar', label: '문법 2권', title: '2권 문법', kicker: '항목 161 · 확인문제 381' },
     { id: 'kanji', label: '한자 3권', title: '3권 한자', kicker: '2,209자 · 부록 퀴즈 168' },
     { id: 'dokhae', label: '독해 4권', title: '4권 독해', kicker: '지문 240편 · 문제 669' },
@@ -390,6 +391,8 @@
         if (a && a.indexOf('m-') === 0 && window.App23) window.App23.action(a, d, el);
         /* 4·5·6권 화면의 동작 (js/app-vol4-6.js) */
         else if (a && /^v[456]-/.test(a) && window.App46) window.App46.action(a, d, el);
+        /* 구몬 단어장의 동작 (js/kumon.js) */
+        else if (a && a.indexOf('k-') === 0 && window.AppKumon) window.AppKumon.action(a, d, el);
         break;
     }
   }
@@ -431,6 +434,7 @@
     if (!State.ready) { renderFatal(); return; }
     var map = {
       home: screenHome, words: screenWords, quiz: screenQuiz, review: screenReview, more: screenMore,
+      kumon: function () { if (window.AppKumon) AppKumon.screen(); },
       grammar: function () { if (window.App23) App23.screen('grammar'); },
       kanji: function () { if (window.App23) App23.screen('kanji'); },
       dokhae: function () { if (window.App46) App46.screen('dokhae'); },
@@ -456,6 +460,7 @@
     var mod = null;
     if (window.App23 && App23.progressInfo) mod = App23.progressInfo(State.screen);
     if (!mod && window.App46 && App46.progressInfo) mod = App46.progressInfo(State.screen);
+    if (!mod && window.AppKumon && AppKumon.progressInfo) mod = AppKumon.progressInfo(State.screen);
     if (mod && mod.total) {
       pctText = pctTxt(mod.done, mod.total);
       progLabel = mod.label;
@@ -533,6 +538,7 @@
 
     html += '<div class="home-jump">' +
       '<button data-action="go" data-nav="words"><b>단어장</b><span>10,341개</span></button>' +
+      '<button data-action="go" data-nav="kumon"><b>구몬 단어장</b><span>오늘 만난 단어</span></button>' +
       '<button data-action="go" data-nav="grammar"><b>2권 문법</b><span>항목 161 · 문제 381</span></button>' +
       '<button data-action="go" data-nav="kanji"><b>3권 한자</b><span>2,209자 · 부록 퀴즈</span></button>' +
       '<button data-action="go" data-nav="dokhae"><b>4권 독해</b><span>지문 240 · 문제 669</span></button>' +
@@ -570,6 +576,15 @@
     }
 
     html += contHtml;
+
+    /* 구몬 단어장 — 오늘 만난 단어 */
+    var ksum = (window.AppKumon && AppKumon.summary) ? AppKumon.summary() : { total: 0, today: 0, matched: 0, custom: 0 };
+    html += '<button class="kumon-banner" data-action="go" data-nav="kumon">' +
+      '<span class="kb-mark">' + icon('kumon') + '</span>' +
+      '<span class="kb-mid"><span class="kb-k">구몬 단어장</span>' +
+      '<span class="kb-t">오늘 만난 단어 <b class="num">' + nf(ksum.today) + '</b>개</span>' +
+      '<span class="kb-s">기록 ' + nf(ksum.total) + '개 · 교재에서 찾음 ' + nf(ksum.matched) + ' · 구몬 전용 ' + nf(ksum.custom) + '</span></span>' +
+      icon('right') + '</button>';
 
     html += '<div class="quick-grid">' +
       '<button class="quick" data-action="' + (due ? 'start-due' : 'go') + '" ' + (due ? '' : 'data-nav="words"') + '>' +
@@ -641,6 +656,12 @@
 
     var html = '';
     if (window.App23) html += App23.subjectBar('words');
+    var ksum2 = (window.AppKumon && AppKumon.summary) ? AppKumon.summary() : { total: 0, today: 0 };
+    html += '<button class="kumon-banner slim" data-action="go" data-nav="kumon">' +
+      '<span class="kb-mark">' + icon('kumon') + '</span>' +
+      '<span class="kb-mid"><span class="kb-t">구몬에서 만난 단어 기록하기</span>' +
+      '<span class="kb-s">입력하면 기존 단어장 몇 권 몇 번인지 바로 떠요 · 기록 ' + nf(ksum2.total) + '개</span></span>' +
+      icon('right') + '</button>';
     html += '<div class="words-tools">';
     html += '<div class="book-switch">';
     Data.books.forEach(function (b) {
@@ -1565,8 +1586,10 @@
     html += '</div><div class="stack">';
 
     /* 교재 현황 */
+    var ksum3 = (window.AppKumon && AppKumon.summary) ? AppKumon.summary() : { total: 0, today: 0, matched: 0, custom: 0 };
     html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">교재 현황</span><span class="s">1~6권 사용 중</span></div>' +
       '<button class="kv kv-btn" data-action="go" data-nav="words"><span>1-1·1-2·1-3권 단어</span><b class="num">10,341개 · 사용 중</b></button>' +
+      '<button class="kv kv-btn" data-action="go" data-nav="kumon"><span>구몬 단어장</span><b>기록 ' + nf(ksum3.total) + '개 · 오늘 ' + nf(ksum3.today) + '개 · 열기</b></button>' +
       '<button class="kv kv-btn" data-action="go" data-nav="grammar"><span>2권 문법</span><b>161항목 · 381문항 · 열기</b></button>' +
       '<button class="kv kv-btn" data-action="go" data-nav="kanji"><span>3권 한자</span><b>2,209자 · 퀴즈 168 · 열기</b></button>' +
       '<button class="kv kv-btn" data-action="go" data-nav="dokhae"><span>4권 독해</span><b>240편 · 669문항 · 열기</b></button>' +
@@ -1576,7 +1599,7 @@
 
     /* 정보 */
     html += '<div class="card pad"><div class="card-hd" style="padding:0 0 8px"><span class="t">앱 정보</span></div>' +
-      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.2.0 (2~6권)') + '</b></div>' +
+      '<div class="kv"><span>버전</span><b>' + esc(cfg.appVersion || '1.3.0 (구몬 단어장)') + '</b></div>' +
       '<div class="kv"><span>단어 출처</span><b>분류별 단어장 1-1~1-3</b></div>' +
       '<div class="kv"><span>문법·한자·독해·청해·회화</span><b>2~6권 수록</b></div>' +
       '<div class="kv"><span>급수 기준</span><b>교재 권·분류 표기</b></div>' +
@@ -1806,6 +1829,17 @@
   }
 
   /* ---------- 시작 ---------- */
+  /* 구몬 단어장(js/kumon.js)이 단어 상세·시트·토스트를 함께 쓰도록 작은 연결점만 열어 둡니다 */
+  window.JPApp = {
+    selectWord: selectWord,
+    openSheet: openSheet,
+    closeSheet: closeSheet,
+    toast: toast,
+    confirmModal: confirmModal,
+    go: go,
+    updateChrome: updateChrome
+  };
+
   document.addEventListener('DOMContentLoaded', boot);
   if (document.readyState !== 'loading') boot();
 })();
