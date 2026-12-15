@@ -816,7 +816,7 @@ html[data-theme="light"] .btn.solid{color:#FFF9EE}
    ============================================================ */
 @media (min-width:1000px){
   .words-grid{display:grid; grid-template-columns:minmax(0,1fr) 392px; gap:22px; align-items:start; margin-top:10px}
-  .detail-col{display:block; position:sticky; top:22px}
+  .detail-col{display:block; position:sticky; top:22px; max-height:calc(100dvh - 44px); overflow-y:auto; overscroll-behavior:contain}
   .detail-empty{padding:26px 18px; border-radius:var(--r-lg); border:1px dashed var(--line); color:var(--text-3); font-size:var(--fs-12); text-align:center; line-height:1.7}
   .wrow{grid-template-columns:44px minmax(0,1fr) minmax(0,1.25fr) 26px; padding:12px 6px 12px 0}
   .wrow-jp{font-size:var(--fs-20)}
