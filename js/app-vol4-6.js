@@ -94,7 +94,7 @@
     return {
       label: p.status === 'known' ? '외움' : p.status === 'review' ? '복습 중' : '학습 중',
       cls: p.status === 'known' ? 'sage' : p.status === 'review' ? 'amber' : '',
-      grade: p.status
+      grade: p.lastGrade === 'good' ? 'known' : p.lastGrade === 'hard' ? 'review' : p.lastGrade === 'again' ? 'learning' : p.status
     };
   }
 

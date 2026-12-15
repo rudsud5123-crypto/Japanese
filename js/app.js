@@ -865,7 +865,7 @@
     var pn = Store.getPageNote(w.book, w.page);
     var sec = Data.section(w.section);
     var bookLabel = w.book === 'vol1-1' ? '1-1권' : w.book === 'vol1-2' ? '1-2권' : '1-3권';
-    var grade = p ? p.status : 'none';
+    var grade = p ? (p.lastGrade === 'good' ? 'known' : p.lastGrade === 'hard' ? 'review' : p.lastGrade === 'again' ? 'learning' : p.status) : 'none';
     var statusLabel = p ? (p.status === 'known' ? '외움' : p.status === 'review' ? '복습 중' : '학습 중') : '처음';
 
     var html = '<div class="wdetail">';

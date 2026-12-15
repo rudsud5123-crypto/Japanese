@@ -230,6 +230,7 @@
         p.due = t;
       }
       p.step = step;
+      p.lastGrade = grade;
       p.status = step >= INTERVALS.length ? 'known' : (step > 0 ? 'review' : 'learning');
       p.seen = (p.seen || 0) + 0;
       p.updated = iso();
